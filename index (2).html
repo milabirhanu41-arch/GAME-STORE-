@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#090e18">
+<title>AL AJA Gaming Store</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#090e18;--panel:#151f2d;--panel2:#202d3d;--gold:#ffbd3d;--muted:#aab6c5;--line:#304155}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px 5px 22px}
+.brand{font-size:26px;font-weight:900;color:var(--gold);letter-spacing:1px}
+.tag{font-size:12px;color:var(--muted);margin-top:7px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:19px;margin:4px 0 12px}
+h3{font-size:15px;color:var(--gold);margin:8px 0}
+p{line-height:1.5}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-card{background:var(--panel2);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer}
+.game-card img{width:100%;height:115px;object-fit:cover;display:block}
+.game-card b{display:block;padding:12px 8px;text-align:center;font-size:13px}
+button{width:100%;border:0;border-radius:11px;padding:14px 12px;margin:5px 0;background:var(--gold);color:#151515;font-size:14px;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:#fff}
+button.back{background:#34465b;color:#fff}
+.package{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--panel2);color:white;border:1px solid var(--line)}
+.package span:last-child{color:var(--gold);white-space:nowrap}
+input,select{width:100%;padding:14px;margin:8px 0;background:#0b1420;color:white;border:1px solid var(--line);border-radius:10px;font-size:15px}
+label{font-size:13px;color:#d2dbe5}
+.hidden{display:none!important}
+.hero{width:100%;max-height:155px;object-fit:cover;border-radius:12px;margin:8px 0}
+.notice{padding:10px;border-radius:10px;background:#0e1723;color:var(--muted);font-size:12px;line-height:1.5}
+.gold{color:var(--gold)}
+footer{text-align:center;color:#778698;font-size:11px;padding:22px 5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🔥 AL AJA GAMING</div>
+  <div class="tag">ETHIO GAMER TOP UP • FAST & EASY</div>
+</header>
+
+<section id="home" class="panel">
+  <h2>🎮 Select Your Game</h2>
+  <div class="grid">
+    <div class="game-card" onclick="openGame('PUBG MOBILE')">
+      <img src="assets/pubg.jpg" alt="PUBG Mobile">
+      <b>PUBG MOBILE</b>
+    </div>
+    <div class="game-card" onclick="openGame('FREE FIRE')">
+      <img src="assets/free-fire.jpg" alt="Free Fire">
+      <b>FREE FIRE</b>
+    </div>
+    <div class="game-card" onclick="openGame('CALL OF DUTY MOBILE')">
+      <img src="assets/call-of-duty.jpg" alt="Call of Duty Mobile">
+      <b>CALL OF DUTY MOBILE</b>
+    </div>
+    <div class="game-card" onclick="openGame('TIKTOK COINS')">
+      <img src="assets/tiktok.jpg" alt="TikTok Coins">
+      <b>TIKTOK COINS</b>
+    </div>
+  </div>
+</section>
+
+<section id="categories" class="panel hidden">
+  <h2 id="gameTitle">Select Package</h2>
+  <img id="gameBanner" class="hero" alt="">
+  <div id="categoryButtons"></div>
+  <button class="back" onclick="goHome()">← Back to Games</button>
+</section>
+
+<section id="packages" class="panel hidden">
+  <h2 id="packageTitle">Choose Amount</h2>
+  <img id="categoryBanner" class="hero hidden" alt="Package artwork">
+  <div id="packageButtons"></div>
+  <button class="back" onclick="backToCategories()">← Back</button>
+</section>
+
+<section id="order" class="panel hidden">
+  <h2>🛒 Order Details</h2>
+  <p id="chosen" class="gold"></p>
+  <label>Player ID / User ID</label>
+  <input id="playerId" placeholder="Enter your game ID" autocomplete="off">
+  <button onclick="checkPlayer()">🔍 CHECK ID</button>
+  <p id="checkResult" class="small"></p>
+  <button class="back" onclick="backToPackages()">← Back</button>
+</section>
+
+<section id="payment" class="panel hidden">
+  <h2>💳 Payment</h2>
+  <p id="playerName" class="small"></p>
+  <label>Choose payment method</label>
+  <select id="paymentMethod" onchange="showPayment()">
+    <option value="">Select payment</option>
+    <option value="CBE">CBE</option>
+    <option value="Telebirr">Telebirr</option>
+  </select>
+  <div id="paymentDetails" class="notice hidden"></div>
+  <label>Upload payment screenshot</label>
+  <input id="receipt" type="file" accept="image/*">
+  <button onclick="sendOrder()">SUBMIT ORDER</button>
+  <p id="orderStatus" class="small"></p>
+  <button class="back" onclick="backToOrder()">← Back</button>
+</section>
+
+<footer>AL AJA GAMING STORE © 2026</footer>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const catalog={
+ "PUBG MOBILE":{
+   image:"assets/pubg.jpg",
+   categories:{
+     "💎 UC PACKAGES":[
+       ["60 UC","200 ETB"],["120 UC","380 ETB"],["180 UC","550 ETB"],
+       ["325 UC","930 ETB"],["385 UC","1,100 ETB"],["660 UC","1,800 ETB"],
+       ["720 UC","2,000 ETB"],["780 UC","2,150 ETB"],["985 UC","2,750 ETB"],
+       ["1800 UC","4,450 ETB"],["2125 UC","5,400 ETB"],["3850 UC","9,000 ETB"],
+       ["8100 UC","Price to confirm"]
+     ],
+     "👑 PRIME":[["PUBG Prime","Price to confirm"]],
+     "⭐ PRIME PLUS":[["PUBG Prime Plus","Price to confirm"]],
+     "🔥 MYTHIC EMBLEM":[["Weekly Mythic Emblem Value Pack","770 ETB"]],
+     "🎟️ ROYALE PASS":[["Royale Pass","Price to confirm"]],
+     "📦 WEEKLY PACK":[["Weekly Deal Pack","Price to confirm"]]
+   }
+ },
+ "FREE FIRE":{
+   image:"assets/free-fire.jpg",
+   categories:{
+     "💎 DIAMONDS":[
+       ["100 + 10 Global","250 ETB"],["210 + 21 Global","500 ETB"],
+       ["530 + 53 Global","1,000 ETB"],["1080 + 108 Global","2,000 ETB"],
+       ["2200 + 220 Global","3,900 ETB"]
+     ]
+   }
+ },
+ "CALL OF DUTY MOBILE":{
+   image:"assets/call-of-duty.jpg",
+   categories:{
+     "🎯 CP PACKAGES":[
+       ["420 CP","1,000 ETB"],["880 CP","2,000 ETB"],
+       ["2,400 CP","5,000 ETB"],["5,000 CP","10,000 ETB"],
+       ["10,800 CP","20,000 ETB"]
+     ]
+   }
+ },
+ "TIKTOK COINS":{
+   image:"assets/tiktok.jpg",
+   categories:{
+     "🎵 COIN PACKAGES":[
+       ["100 Coins","250 ETB"],["200 Coins","500 ETB"],
+       ["250 Coins","620 ETB"],["300 Coins","750 ETB"],
+       ["500 Coins","1,200 ETB"],["800 Coins","1,800 ETB"],
+       ["1,000 Coins","2,250 ETB"],["1,500 Coins","3,400 ETB"],
+       ["2,000 Coins","4,500 ETB"],["2,500 Coins","5,700 ETB"],
+       ["3,000 Coins","6,900 ETB"],["4,000 Coins","8,950 ETB"],
+       ["7,500 Coins","16,000 ETB"]
+     ]
+   }
+ }
+};
+
+let currentGame="",currentCategory="",selected=null,verified=false,username="";
+
+function hidePages(){
+ ["home","categories","packages","order","payment"].forEach(id=>
+   document.getElementById(id).classList.add("hidden"));
+}
+function goHome(){hidePages();document.getElementById("home").classList.remove("hidden");}
+function openGame(game){
+ currentGame=game;hidePages();
+ document.getElementById("categories").classList.remove("hidden");
+ document.getElementById("gameTitle").textContent=game;
+ document.getElementById("gameBanner").src=catalog[game].image;
+ const area=document.getElementById("categoryButtons");area.innerHTML="";
+ Object.keys(catalog[game].categories).forEach(cat=>{
+   const b=document.createElement("button");
+   b.textContent=cat;b.onclick=()=>openCategory(cat);area.appendChild(b);
+ });
+}
+function openCategory(cat){
+ currentCategory=cat;hidePages();
+ document.getElementById("packages").classList.remove("hidden");
+ document.getElementById("packageTitle").textContent=currentGame+" • "+cat;
+ const banner=document.getElementById("categoryBanner");
+ banner.classList.add("hidden");
+ if(currentGame==="PUBG MOBILE" && cat.includes("MYTHIC")){
+   banner.src="assets/weekly-mythic.jpg";banner.classList.remove("hidden");
+ }else if(currentGame==="PUBG MOBILE" && (cat.includes("PRIME") || cat.includes("ROYale".toUpperCase()))){
+   banner.src="assets/subscription.jpg";banner.classList.remove("hidden");
+ }
+ const area=document.getElementById("packageButtons");area.innerHTML="";
+ catalog[currentGame].categories[cat].forEach(item=>{
+   const b=document.createElement("button");b.className="package";
+   const name=document.createElement("span");name.textContent=item[0];
+   const price=document.createElement("span");price.textContent=item[1];
+   b.append(name,price);b.onclick=()=>choosePackage(item);area.appendChild(b);
+ });
+}
+function choosePackage(item){
+ selected={game:currentGame,category:currentCategory,name:item[0],price:item[1]};
+ verified=false;username="";hidePages();
+ document.getElementById("order").classList.remove("hidden");
+ document.getElementById("chosen").textContent=item[0]+" — "+item[1];
+ document.getElementById("playerId").value="";
+ document.getElementById("checkResult").textContent="";
+}
+function backToCategories(){openGame(currentGame);}
+function backToPackages(){openCategory(currentCategory);}
+function backToOrder(){hidePages();document.getElementById("order").classList.remove("hidden");}
+
+async function checkPlayer(){
+ const id=document.getElementById("playerId").value.trim();
+ const out=document.getElementById("checkResult");
+ if(!id){out.textContent="Please enter your Player ID.";return;}
+ out.textContent="Checking ID...";
+ try{
+   // This endpoint must be implemented on your secure backend.
+   const r=await fetch("/api/player/check",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({game:currentGame,playerId:id})
+   });
+   const data=await r.json();
+   if(!r.ok||data.valid!==true){verified=false;out.textContent="ID not verified. Check it and try again.";return;}
+   verified=true;username=data.username||"Verified player";
+   out.textContent="Verified: "+username;
+   document.getElementById("playerName").textContent="Player: "+username;
+   document.getElementById("payment").classList.remove("hidden");
+ }catch(e){
+   verified=false;
+   out.textContent="ID checker is not connected yet. Backend/API setup is required.";
+ }
+}
+function showPayment(){
+ const m=document.getElementById("paymentMethod").value;
+ const box=document.getElementById("paymentDetails");
+ box.classList.toggle("hidden",!m);
+ if(m==="CBE"){
+   box.innerHTML="<b>CBE BANK</b><br>Account: 1000670104997<br>Name: MELAKU MESAY";
+ }else if(m==="Telebirr"){
+   box.innerHTML="<b>TELEBIRR</b><br>Number: 0907981883<br>Name: MASAMO";
+ }else{box.textContent="";}
+}
+async function sendOrder(){
+ if(!verified){alert("Verify the Player ID first.");return;}
+ const method=document.getElementById("paymentMethod").value;
+ const file=document.getElementById("receipt").files[0];
+ if(!method){alert("Choose a payment method.");return;}
+ if(!file){alert("Upload the payment screenshot.");return;}
+ const fd=new FormData();
+ fd.append("game",selected.game);
+ fd.append("category",selected.category);
+ fd.append("package",selected.name);
+ fd.append("price",selected.price);
+ fd.append("playerId",document.getElementById("playerId").value.trim());
+ fd.append("username",username);
+ fd.append("paymentMethod",method);
+ fd.append("receipt",file);
+ const status=document.getElementById("orderStatus");
+ status.textContent="Sending order...";
+ try{
+   const r=await fetch("/api/orders",{method:"POST",body:fd});
+   const data=await r.json();
+   if(!r.ok)throw new Error(data.message||"Could not submit");
+   status.textContent="Order submitted. Reference: "+(data.orderId||"received");
+ }catch(e){
+   status.textContent="Order server is not connected yet. Backend setup is required.";
+ }
+}
+</script>
+</body>
+</html>
